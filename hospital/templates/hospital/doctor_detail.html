@@ -1,0 +1,71 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Dr. {{ doctor.doctor_name }} — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="row mt-3">
+    <div class="col-md-4 text-center">
+        {% if doctor.profile_photo %}
+            <img src="{{ doctor.profile_photo.url }}"
+                 class="img-fluid rounded shadow mb-3"
+                 style="max-height:300px; object-fit:cover; border-radius:12px !important">
+        {% else %}
+            <div class="bg-light rounded d-flex align-items-center
+                        justify-content-center mb-3"
+                 style="height:250px;">
+                <i class="fas fa-user-md fa-6x text-primary"></i>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-8">
+        <h3 class="fw-bold">Dr. {{ doctor.doctor_name }}</h3>
+        <p class="text-muted fs-5">{{ doctor.department }}</p>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <small class="text-muted">Qualification</small>
+                    <p class="fw-bold mb-0">{{ doctor.qualification }}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <small class="text-muted">Experience</small>
+                    <p class="fw-bold mb-0">{{ doctor.experience_years }} Years</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <small class="text-muted">Available Days</small>
+                    <p class="fw-bold mb-0">{{ doctor.available_days }}</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <small class="text-muted">Consultation Fee</small>
+                    <p class="fw-bold mb-0 text-primary">
+                        ₹{{ doctor.consultation_fee }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% if doctor.phone %}
+        <p class="text-muted">
+            <i class="fas fa-phone me-2"></i>{{ doctor.phone }}
+        </p>
+        {% endif %}
+        {% if doctor.email %}
+        <p class="text-muted">
+            <i class="fas fa-envelope me-2"></i>{{ doctor.email }}
+        </p>
+        {% endif %}
+        <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'book_appointment' doctor.pk %}"
+               class="btn btn-primary">
+                <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'hospital/base.html' %}
+{% block title %}My Appointments — MediCare HMS{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4">
+    <i class="fas fa-calendar-check me-2 text-primary"></i>My Appointments
+</h4>
+
+{% if appointments %}
+    {% for apt in appointments %}
+    <div class="card mb-3 p-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    {% if apt.doctor.profile_photo %}
+                        <img src="{{ apt.doctor.profile_photo.url }}"
+                             class="doctor-img" alt="{{ apt.doctor.doctor_name }}">
+                    {% else %}
+                        <div class="doctor-placeholder">
+                            <i class="fas fa-user-md text-primary"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h6 class="fw-bold mb-0">
+                            Dr. {{ apt.doctor.doctor_name }}
+                        </h6>
+                        <small class="text-muted">
+                            {{ apt.doctor.department }}
+                        </small>
+                    </div>
+                </div>
+                <p class="text-muted small mb-1">
+                    <i class="fas fa-calendar me-1"></i>
+                    {{ apt.appointment_date }} at {{ apt.appointment_time }}
+                </p>
+                <p class="text-muted small mb-1">
+                    <i class="fas fa-comment-medical me-1"></i>
+                    {{ apt.reason }}
+                </p>
+                <p class="text-muted small mb-0">
+                    <i class="fas fa-clock me-1"></i>
+                    Booked on {{ apt.booked_at|date:"d M Y, h:i A" }}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <span class="badge fs-6 mb-3
+                    {% if apt.status == 'Approved' %}bg-success
+                    {% elif apt.status == 'Rejected' %}bg-danger
+                    {% elif apt.status == 'Completed' %}bg-primary
+                    {% elif apt.status == 'Cancelled' %}bg-secondary
+                    {% else %}bg-warning text-dark{% endif %}">
+                    {{ apt.status }}
+                </span>
+                <br>
+                {% if apt.status == 'Completed' %}
+                    {% if apt.prescription %}
+                    <a href="{% url 'my_prescriptions' %}"
+                       class="btn btn-sm btn-outline-primary mt-2">
+                        <i class="fas fa-file-medical me-1"></i>View Prescription
+                    </a>
+                    {% else %}
+                    <span class="text-muted small">No prescription yet</span>
+                    {% endif %}
+                {% elif apt.status == 'Pending' %}
+                    <a href="{% url 'cancel_appointment' apt.pk %}"
+                       class="btn btn-sm btn-outline-danger mt-2"
+                       onclick="return confirm('Cancel this appointment?')">
+                        <i class="fas fa-times me-1"></i>Cancel
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center mt-5">
+        <i class="fas fa-calendar-times fa-5x text-muted mb-3"></i>
+        <h5 class="text-muted">No appointments yet</h5>
+        <a href="{% url 'home' %}" class="btn btn-primary mt-3">
+            Find a Doctor
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

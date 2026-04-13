@@ -1,0 +1,64 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Book Appointment — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-1">
+                <i class="fas fa-calendar-plus me-2 text-primary"></i>Book Appointment
+            </h4>
+            <p class="text-muted mb-4">
+                with <strong>Dr. {{ doctor.doctor_name }}</strong>
+                — {{ doctor.department }}
+            </p>
+
+            <!-- Doctor Info Summary -->
+            <div class="alert alert-info mb-4">
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Available Days</small>
+                        <p class="fw-bold mb-0">{{ doctor.available_days }}</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Consultation Fee</small>
+                        <p class="fw-bold mb-0 text-primary">
+                            ₹{{ doctor.consultation_fee }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="doctor" value="{{ doctor.pk }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Appointment Date</label>
+                    <input type="date" name="appointment_date"
+                           class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Appointment Time</label>
+                    <input type="time" name="appointment_time"
+                           class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Reason / Symptoms</label>
+                    <textarea name="reason" class="form-control" rows="3"
+                              placeholder="Describe your symptoms or reason for visit"
+                              required></textarea>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-check-circle me-2"></i>Confirm Booking
+                    </button>
+                    <a href="{% url 'home' %}"
+                       class="btn btn-outline-secondary w-100 py-2">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

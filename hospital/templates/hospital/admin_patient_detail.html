@@ -1,0 +1,141 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Patient — {{ patient.user.username }}{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4">
+    <i class="fas fa-user me-2 text-primary"></i>
+    Patient: {{ patient.user.username }}
+</h4>
+
+<div class="row">
+    <div class="col-md-7">
+        <!-- Profile Info -->
+        <div class="card p-4 mb-3">
+            <h6 class="fw-bold mb-3">Profile Information</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <small class="text-muted">Username</small>
+                    <p class="fw-bold mb-0">{{ patient.user.username }}</p>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Email</small>
+                    <p class="fw-bold mb-0">{{ patient.user.email }}</p>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Phone</small>
+                    <p class="fw-bold mb-0">
+                        {{ patient.user.phone|default:"—" }}
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted">Age</small>
+                    <p class="fw-bold mb-0">{{ patient.age|default:"—" }}</p>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted">Gender</small>
+                    <p class="fw-bold mb-0">{{ patient.gender|default:"—" }}</p>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted">Blood Group</small>
+                    <p class="fw-bold mb-0">
+                        {% if patient.blood_group %}
+                            <span class="badge bg-danger">
+                                {{ patient.blood_group }}
+                            </span>
+                        {% else %}—{% endif %}
+                    </p>
+                </div>
+                {% if patient.medical_history %}
+                <div class="col-12">
+                    <small class="text-muted">Medical History</small>
+                    <p class="mb-0">{{ patient.medical_history }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Appointments -->
+        <div class="card p-3 mb-3">
+            <h6 class="fw-bold mb-3">Appointment History</h6>
+            <table class="table table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Doctor</th><th>Date</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td>Dr. {{ apt.doctor.doctor_name }}</td>
+                        <td>{{ apt.appointment_date }}</td>
+                        <td>
+                            <span class="badge
+                                {% if apt.status == 'Approved' %}bg-success
+                                {% elif apt.status == 'Rejected' %}bg-danger
+                                {% elif apt.status == 'Completed' %}bg-primary
+                                {% elif apt.status == 'Cancelled' %}bg-secondary
+                                {% else %}bg-warning text-dark{% endif %}">
+                                {{ apt.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-muted text-center">
+                            No appointments.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Medical Records -->
+        <div class="card p-3">
+            <h6 class="fw-bold mb-3">Medical Records</h6>
+            {% for record in records %}
+            <div class="border rounded p-3 mb-2">
+                <div class="d-flex justify-content-between">
+                    <h6 class="fw-bold mb-1">{{ record.title }}</h6>
+                    <small class="text-muted">
+                        {{ record.created_at|date:"d M Y" }}
+                    </small>
+                </div>
+                <p class="mb-0 text-muted small">{{ record.details }}</p>
+            </div>
+            {% empty %}
+            <p class="text-muted text-center">No medical records yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Add Medical Record -->
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">
+                <i class="fas fa-notes-medical me-1 text-primary"></i>
+                Add Medical Record
+            </h6>
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in rform %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save me-1"></i>Add Record
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'admin_patients' %}" class="btn btn-outline-secondary mt-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Patients
+</a>
+{% endblock %}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f4f8;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #0a3d62, #1e6fa5);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+
+        .nav-link {
+            color: #cce5ff !important;
+        }
+
+        .nav-link:hover {
+            color: #fff !important;
+        }
+
+        .btn-primary {
+            background: #1e6fa5;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #0a3d62;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .doctor-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #1e6fa5;
+        }
+
+        .doctor-placeholder {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #e3f2fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #1e6fa5;
+        }
+
+        footer {
+            background: #0a3d62;
+            color: #aaa;
+            padding: 20px 0;
+            margin-top: 60px;
+        }
+
+        .status-pending {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .status-approved {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .status-rejected {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            color: #2980b9;
+            font-weight: 600;
+        }
+
+        .status-cancelled {
+            color: #95a5a6;
+            font-weight: 600;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    {% if user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-hospital me-2"></i>MediCare HMS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+
+                    {% if user.is_admin or user.is_superuser %}
+                    <!-- ── ADMIN NAVBAR ── -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_doctors' %}">
+                            <i class="fas fa-user-md me-1"></i>Doctors
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_departments' %}">
+                            <i class="fas fa-hospital me-1"></i>Departments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_appointments' %}">
+                            <i class="fas fa-calendar-check me-1"></i>Appointments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_patients' %}">
+                            <i class="fas fa-procedures me-1"></i>Patients
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_users' %}">
+                            <i class="fas fa-users me-1"></i>Users
+                        </a>
+                    </li>
+                    {% else %}
+                    <!-- ── PATIENT NAVBAR ── -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_appointments' %}">
+                            <i class="fas fa-calendar-check me-1"></i>My Appointments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_profile' %}">
+                            <i class="fas fa-user me-1"></i>My Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'my_prescriptions' %}">
+                            <i class="fas fa-file-medical me-1"></i>Prescriptions
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- ── LOGOUT ── -->
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-sm btn-outline-light" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt me-1"></i>{{ user.username }}
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container mt-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="text-center">
+        <p class="mb-0">© 2026 MediCare HMS — ALL RIGHTS RESERVED</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

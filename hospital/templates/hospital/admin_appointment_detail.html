@@ -1,0 +1,178 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Appointment #{{ appointment.id }} — Admin{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4">
+    <i class="fas fa-calendar-check me-2 text-primary"></i>
+    Appointment #{{ appointment.id }}
+</h4>
+
+<div class="row">
+    <!-- Left: Info -->
+    <div class="col-md-7">
+        <!-- Appointment Info -->
+        <div class="card p-4 mb-3">
+            <h6 class="fw-bold mb-3">Appointment Details</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <small class="text-muted">Patient</small>
+                    <p class="fw-bold mb-0">
+                        {{ appointment.patient.user.username }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <small class="text-muted">Doctor</small>
+                    <p class="fw-bold mb-0">
+                        Dr. {{ appointment.doctor.doctor_name }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <small class="text-muted">Date & Time</small>
+                    <p class="fw-bold mb-0">
+                        {{ appointment.appointment_date }}
+                        at {{ appointment.appointment_time }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <small class="text-muted">Status</small>
+                    <p class="mb-0">
+                        <span class="badge
+                            {% if appointment.status == 'Approved' %}bg-success
+                            {% elif appointment.status == 'Rejected' %}bg-danger
+                            {% elif appointment.status == 'Completed' %}bg-primary
+                            {% elif appointment.status == 'Cancelled' %}bg-secondary
+                            {% else %}bg-warning text-dark{% endif %}">
+                            {{ appointment.status }}
+                        </span>
+                    </p>
+                </div>
+                <div class="col-12">
+                    <small class="text-muted">Reason</small>
+                    <p class="mb-0">{{ appointment.reason }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Profile -->
+        <div class="card p-4 mb-3">
+            <h6 class="fw-bold mb-3">Patient Info</h6>
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <small class="text-muted">Age</small>
+                    <p class="fw-bold mb-0">
+                        {{ appointment.patient.age|default:"—" }}
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Gender</small>
+                    <p class="fw-bold mb-0">
+                        {{ appointment.patient.gender|default:"—" }}
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Blood Group</small>
+                    <p class="fw-bold mb-0">
+                        {{ appointment.patient.blood_group|default:"—" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prescription -->
+        {% if prescription %}
+        <div class="card p-4 mb-3">
+            <h6 class="fw-bold mb-3">
+                <i class="fas fa-file-medical me-1 text-primary"></i>
+                Prescription
+            </h6>
+            <div class="mb-2">
+                <small class="text-muted">Diagnosis</small>
+                <p class="mb-0">{{ prescription.diagnosis }}</p>
+            </div>
+            <div class="mb-2">
+                <small class="text-muted">Medicines</small>
+                <p class="mb-0">{{ prescription.medicines }}</p>
+            </div>
+            {% if prescription.notes %}
+            <div class="mb-0">
+                <small class="text-muted">Notes</small>
+                <p class="mb-0">{{ prescription.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Actions -->
+    <div class="col-md-5">
+        <!-- Update Status -->
+        {% if appointment.status != 'Completed' and appointment.status != 'Cancelled' %}
+        <div class="card p-4 mb-3">
+            <h6 class="fw-bold mb-3">Update Status</h6>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_status">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">New Status</label>
+                    <select name="status" class="form-control">
+                        <option value="Pending"
+                            {% if appointment.status == 'Pending' %}selected{% endif %}>
+                            Pending
+                        </option>
+                        <option value="Approved"
+                            {% if appointment.status == 'Approved' %}selected{% endif %}>
+                            Approved
+                        </option>
+                        <option value="Rejected"
+                            {% if appointment.status == 'Rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+                        <option value="Completed"
+                            {% if appointment.status == 'Completed' %}selected{% endif %}>
+                            Completed
+                        </option>
+                        <option value="Cancelled"
+                            {% if appointment.status == 'Cancelled' %}selected{% endif %}>
+                            Cancelled
+                        </option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-check me-1"></i>Update Status
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Add Prescription -->
+        {% if appointment.status == 'Approved' and not prescription %}
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">
+                <i class="fas fa-file-medical me-1 text-primary"></i>
+                Add Prescription
+            </h6>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_prescription">
+                {% for field in pform %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="fas fa-save me-1"></i>Save Prescription
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<a href="{% url 'admin_appointments' %}" class="btn btn-outline-secondary mt-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Appointments
+</a>
+{% endblock %}

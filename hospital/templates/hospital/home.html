@@ -1,0 +1,63 @@
+{% extends 'hospital/base.html' %}
+{% block title %}Find Doctors — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold">
+        <i class="fas fa-user-md me-2 text-primary"></i>Our Doctors
+    </h4>
+</div>
+
+<!-- Department Filter -->
+<div class="mb-4">
+    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-secondary me-2">All</a>
+    {% for dept in departments %}
+        <a href="?department={{ dept.id }}"
+           class="btn btn-sm btn-outline-primary me-2">
+            {{ dept.department_name }}
+        </a>
+    {% endfor %}
+</div>
+
+<!-- Doctors Grid -->
+<div class="row g-4">
+    {% for doctor in doctors %}
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                {% if doctor.profile_photo %}
+                    <img src="{{ doctor.profile_photo.url }}"
+                         class="doctor-img" alt="{{ doctor.doctor_name }}">
+                {% else %}
+                    <div class="doctor-placeholder">
+                        <i class="fas fa-user-md fa-2x text-primary"></i>
+                    </div>
+                {% endif %}
+                <div>
+                    <h6 class="fw-bold mb-0">Dr. {{ doctor.doctor_name }}</h6>
+                    <small class="text-muted">{{ doctor.department }}</small>
+                </div>
+            </div>
+            <p class="text-muted small mb-1">
+                <i class="fas fa-graduation-cap me-1"></i>{{ doctor.qualification }}
+            </p>
+            <p class="text-muted small mb-1">
+                <i class="fas fa-briefcase me-1"></i>{{ doctor.experience_years }} years experience
+            </p>
+            <p class="text-muted small mb-1">
+                <i class="fas fa-calendar me-1"></i>{{ doctor.available_days }}
+            </p>
+            <p class="fw-bold text-primary mt-2 mb-3">
+                <i class="fas fa-rupee-sign me-1"></i>{{ doctor.consultation_fee }} Consultation
+            </p>
+            <a href="{% url 'book_appointment' doctor.pk %}"
+               class="btn btn-primary btn-sm mt-auto">
+                <i class="fas fa-calendar-plus me-1"></i>Book Appointment
+            </a>
+        </div>
+    </div>
+    {% empty %}
+        <p class="text-muted">No doctors available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

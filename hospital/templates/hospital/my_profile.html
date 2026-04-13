@@ -1,0 +1,54 @@
+{% extends 'hospital/base.html' %}
+{% block title %}My Profile — MediCare HMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4">
+            <h4 class="fw-bold mb-4">
+                <i class="fas fa-user me-2 text-primary"></i>My Profile
+            </h4>
+
+            <!-- Account Info -->
+            <div class="alert alert-light mb-4">
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted">Username</small>
+                        <p class="fw-bold mb-0">{{ request.user.username }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Email</small>
+                        <p class="fw-bold mb-0">{{ request.user.email }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Phone</small>
+                        <p class="fw-bold mb-0">
+                            {{ request.user.phone|default:"Not set" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medical Info Form -->
+            <h6 class="fw-bold mb-3">Medical Information</h6>
+            <form method="POST">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="fas fa-save me-2"></i>Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
